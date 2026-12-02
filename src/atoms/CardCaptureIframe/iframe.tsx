@@ -2,11 +2,13 @@ import * as React from 'react';
 import { generateUUID } from '../../utils/funcs/generateUUID';
 import { resolveExactOrigin } from '../../utils/funcs/bridgeOrigin';
 import useFunctionQueue from '../hooks/useFunctionQueue';
+import { useCardCaptureTelemetry } from './useCardCaptureTelemetry';
 
 interface InframeProps {
   src: string;
   title: string;
   inframeProps?: any;
+  environment?: string;
   onInframeEvent?: (eventName: string, detail: any) => void;
 }
 
@@ -39,7 +41,7 @@ interface InframeProps {
  * are sent in order and handled correctly by the iframe's content.
  */
 const InframeComponent = React.forwardRef(
-  ({ src, title, inframeProps, onInframeEvent = (e, d) => {} }: InframeProps, ref) => {
+  ({ src, title, inframeProps, environment, onInframeEvent = (e, d) => {} }: InframeProps, ref) => {
     const ACK_TIMEOUT_MS = 1000;
     const MAX_RETRIES = 2;
 
@@ -57,6 +59,7 @@ const InframeComponent = React.forwardRef(
     const inflightAcksRef = React.useRef(new Map<string, { timeoutId: number; entry: PendingMessage }>());
     const flushPendingMessagesRef = React.useRef<() => void>(() => {});
     const messagesProcessedCallback = React.useRef<(() => void) | null>(null);
+    const { attempt, recordStartupStep } = useCardCaptureTelemetry(src, isVisible, inframeProps?.tracker, environment);
     const functionQueue = useFunctionQueue();
     const iframeOrigin = React.useMemo(
       () => resolveExactOrigin(src, typeof window === 'undefined' ? undefined : window.location.href),
@@ -131,6 +134,10 @@ const InframeComponent = React.forwardRef(
               const inflight = inflightAcksRef.current.get(messageId);
               if (inflight?.timeoutId) window.clearTimeout(inflight.timeoutId);
               inflightAcksRef.current.delete(messageId);
+              // Only a successful props ACK advances the startup checkpoint here.
+              if (status === 'ok' && inflight?.entry.payload.type === 'safepay-property-update') {
+                recordStartupStep('props_acknowledged');
+              }
               if (status === 'error') {
                 console.warn(
                   `Iframe ack returned error for message ${messageId}: ${ackDetail?.message || 'unknown error'}`
@@ -140,6 +147,8 @@ const InframeComponent = React.forwardRef(
             return;
           }
           if (name === 'safepay-inframe__ready') {
+            // Mark the first ready message so a repeat cannot overwrite a later checkpoint.
+            if (!isReadyRef.current) recordStartupStep('ready_received');
             isReadyRef.current = true;
             setIsReady(true);
             flushPendingMessages();
@@ -153,7 +162,7 @@ const InframeComponent = React.forwardRef(
 
       window.addEventListener('message', messageHandler);
       return () => window.removeEventListener('message', messageHandler);
-    }, [flushPendingMessages, iframeOrigin, onInframeEvent]);
+    }, [flushPendingMessages, iframeOrigin, onInframeEvent, recordStartupStep]);
 
     React.useEffect(() => {
       // Reset readiness whenever the iframe source changes
@@ -163,7 +172,7 @@ const InframeComponent = React.forwardRef(
       pendingMessagesRef.current = [];
       inflightAcksRef.current.forEach(({ timeoutId }) => window.clearTimeout(timeoutId));
       inflightAcksRef.current.clear();
-    }, [src]);
+    }, [attempt]);
 
     React.useEffect(
       () => () => {
@@ -211,7 +220,8 @@ const InframeComponent = React.forwardRef(
       <iframe
         ref={iframeRef}
         className={'safepay-atoms-iframe'}
-        src={src}
+        src={attempt.src}
+        onLoad={() => recordStartupStep('iframe_loaded')}
         title={title}
         style={isVisible ? undefined : { visibility: 'hidden' }}
       />

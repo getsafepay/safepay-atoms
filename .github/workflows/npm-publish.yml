@@ -34,6 +34,9 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+        env:
+          # Pass the public browser tag token to the bundler for this release.
+          BETTER_STACK_CHECKOUT_RUM_TOKEN: ${{ vars.BETTER_STACK_CHECKOUT_RUM_TOKEN }}
       - run: pnpm publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -60,6 +63,9 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+        env:
+          # Pass the public browser tag token to the bundler for this release.
+          BETTER_STACK_CHECKOUT_RUM_TOKEN: ${{ vars.BETTER_STACK_CHECKOUT_RUM_TOKEN }}
       - run: pnpm publish --tag sandbox --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -86,6 +92,9 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+        env:
+          # Pass the public browser tag token to the bundler for this release.
+          BETTER_STACK_CHECKOUT_RUM_TOKEN: ${{ vars.BETTER_STACK_CHECKOUT_RUM_TOKEN }}
       - run: pnpm publish --tag dev --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
