@@ -48,7 +48,7 @@ export class PayerAuthenticationAtom extends HTMLElement {
    * HTML attributes and the properties they set. Browsers lowercase attribute
    * names, so these must be kebab-case: a camelCase name such as `authToken`
    * would never match. Only string values belong here; callbacks and objects
-   * (inputStyle, billing, discountBody, ...) must be set as properties.
+   * (inputStyle, billing, customer, discountBody, ...) must be set as properties.
    */
   static attributeProps: Record<string, string> = {
     environment: 'environment',
@@ -68,6 +68,7 @@ export class PayerAuthenticationAtom extends HTMLElement {
     'tracker',
     'authToken',
     'user',
+    'customer',
     'billing',
     'discountBody',
     'deviceDataCollectionJWT',

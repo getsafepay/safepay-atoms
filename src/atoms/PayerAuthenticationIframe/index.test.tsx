@@ -28,6 +28,13 @@ const defaultProps = {
 };
 
 describe('PayerAuthentication', () => {
+  it('forwards the payer contact details to the drop', () => {
+    const customer = { first_name: 'Ayesha', email: 'a@example.com', phone_number: '+923001234567', country: 'PK' };
+    render(<PayerAuthentication {...defaultProps} customer={customer} />);
+    const props = vi.mocked(InframeComponent).mock.calls.at(-1)?.[0] as any;
+    expect(props.inframeProps.customer).toEqual(customer);
+  });
+
   it('renders an iframe pointing at the sandbox authlink URL', () => {
     render(<PayerAuthentication {...defaultProps} />);
     const iframe = screen.getByTestId('auth-iframe');

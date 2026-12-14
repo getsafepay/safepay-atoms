@@ -273,7 +273,7 @@ The `<safepay-payer-auth-atom>` component handles payer authentication flows.
 
 #### Available Attributes (HTML)
 
-Use attributes for string values only. Attribute names are kebab-case (`auth-token`, not `authToken`), because browsers lowercase attribute names. Each attribute sets the matching property. Objects (`billing`, `discountBody`, `authorizationOptions`) and callbacks can't be attributes; set them as properties.
+Use attributes for string values only. Attribute names are kebab-case (`auth-token`, not `authToken`), because browsers lowercase attribute names. Each attribute sets the matching property. Objects (`billing`, `customer`, `discountBody`, `authorizationOptions`) and callbacks can't be attributes; set them as properties.
 
 | Attribute                           | Property  | Type      | Description                              |
 |-------------------------------------|-----------|-----------|------------------------------------------|
@@ -294,6 +294,7 @@ Set properties directly on the element for functions, objects, and non-string va
 | tracker                            | string    | Tracking identifier                       |
 | authToken                          | string    | Authentication token                     |
 | user                               | string    | User identifier forwarded with authentication requests |
+| customer                           | Customer  | Payer contact details (`first_name`, `last_name`, `email`, `phone_number`, `country`) sent with enrollment. On a Passport checkout without a named customer, such as a quick link, Safepay creates the payer's customer from them |
 | billing                            | Billing   | Billing information                      |
 | deviceDataCollectionJWT            | string    | Device data collection JWT              |
 | deviceDataCollectionURL            | string    | Device data collection URL              |
@@ -524,6 +525,7 @@ function AuthenticationForm() {
 | deviceDataCollectionURL          | string                          | Device data collection endpoint URL               | ✅ |
 | discountBody                     | DiscountBody                    | Optional discount context object sent to Safepay to evaluate/apply discounts during authentication |          |
 | user                             | string                          | User identifier forwarded with authentication requests |          |
+| customer                         | Customer                        | Payer contact details sent with enrollment (optional); see the custom element table |          |
 | billing                          | Billing                         | Billing information (optional)                    |          |
 | authorizationOptions             | AuthorizationOptions            | Authorization configuration options |          |
 | onPayerAuthenticationFailure     | (data: PayerAuthErrorData) => void | Recommended. Called after a challenge-based 3DS flow fails. The user may already have seen the challenge UI. |          |
