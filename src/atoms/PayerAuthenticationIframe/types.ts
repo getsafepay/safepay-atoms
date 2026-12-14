@@ -22,6 +22,19 @@ interface Billing {
   postal_code?: string;
 }
 
+// The payer's contact details, sent with enrollment as payload.customer. On a
+// Passport checkout without a named customer (a quick link), Safepay creates
+// the payer's customer from them.
+export interface Customer {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone_number?: string;
+  // ISO 3166-1 alpha-2 country of the contact details; the billing country
+  // is used when it is missing.
+  country?: string;
+}
+
 interface SafepayError {
     error: {
         message: string,
@@ -44,6 +57,7 @@ export interface PayerAuthenticationProps {
   deviceDataCollectionJWT: string;
   deviceDataCollectionURL: string;
   user?: string;
+  customer?: Customer;
   billing?: Billing;
   authorizationOptions?: {
     do_capture?: boolean;

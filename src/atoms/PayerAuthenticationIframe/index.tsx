@@ -14,6 +14,7 @@ const PayerAuthentication = ({
   deviceDataCollectionURL,
   discountBody,
   user = '',
+  customer,
   billing,
   authorizationOptions = {},
   onPayerAuthenticationFailure = () => {},
@@ -61,6 +62,7 @@ const PayerAuthentication = ({
       discountBody,
       billing,
       user,
+      customer,
       authorizationOptions,
       inputStyle: { ...styles },
     }),
@@ -74,6 +76,7 @@ const PayerAuthentication = ({
       discountBody,
       billing,
       user,
+      customer,
       authorizationOptions,
     ]
   );
