@@ -10,11 +10,14 @@ vi.mock('./iframe', () => ({ default: vi.fn() }));
 import InframeComponent from './iframe';
 
 let capturedOnInframeEvent: ((name: string, detail: any) => void) | undefined;
+let capturedInframeProps: Record<string, unknown> | undefined;
 
 beforeEach(() => {
   capturedOnInframeEvent = undefined;
-  vi.mocked(InframeComponent).mockImplementation(({ src, onInframeEvent }: any) => {
+  capturedInframeProps = undefined;
+  vi.mocked(InframeComponent).mockImplementation(({ src, onInframeEvent, inframeProps }: any) => {
     capturedOnInframeEvent = onInframeEvent;
+    capturedInframeProps = inframeProps;
     return React.createElement('iframe', { 'data-testid': 'card-iframe', src });
   });
 });
@@ -38,6 +41,13 @@ describe('CardCapture', () => {
     render(<CardCapture {...defaultProps} environment={Environment.Development} />);
     const iframe = screen.getByTestId('card-iframe');
     expect(iframe.getAttribute('src')).toContain('dev.api.getsafepay.com/drops/cardlink');
+  });
+
+  it('passes the checkout secret to the drop in place of an authToken', () => {
+    const { authToken: _authToken, ...props } = defaultProps;
+    render(<CardCapture {...props} checkoutSecret="cks_test" />);
+    expect(capturedInframeProps).toMatchObject({ checkoutSecret: 'cks_test', tracker: 'test-tracker' });
+    expect(capturedInframeProps?.authToken).toBeUndefined();
   });
 
   it('calls onReady when the ready event fires', () => {
