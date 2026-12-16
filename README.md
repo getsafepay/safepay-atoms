@@ -19,6 +19,35 @@ yarn add @sfpy/atoms
 <script src="https://cdn.jsdelivr.net/npm/@sfpy/atoms@latest/dist/components/index.global.js"></script>
 ```
 
+## Passport v2 checkout
+
+On a Passport v2 checkout, give the atoms your tracker's **checkout secret**
+instead of an `authToken`. Your backend creates the tracker with its secret
+key (`POST /order/payments/v3/`), and the response includes the tracker's
+`checkout_secret` (`cks_...`). Pass the tracker and the checkout secret to
+your checkout page and set them on the atoms:
+
+```js
+cardAtom.tracker = 'track_...';
+cardAtom.checkoutSecret = 'cks_...';
+// React: <CardCapture tracker="track_..." checkoutSecret="cks_..." ... />
+```
+
+The drop exchanges the secret for a Passport v2 (a token that lasts at most
+15 minutes and works only for this tracker) and renews it for as long as the
+checkout is open, so the page has nothing to refresh. A checkout secret only
+gets Passports for its own tracker; never pass your secret key to the browser.
+
+- When both are set, `authToken` is used. Pages that already pass a TBT or
+  their own Passport as `authToken` keep working unchanged.
+- `user`: only the customer your backend bound at setup. A checkout with no
+  bound customer may name none (403).
+- Errors: `onSafepayError` receives
+  `{ error: { type, message, status, code, data } }`. `code` is Safepay's
+  stable error code, such as `invalid_checkout_secret` or
+  `tracker_not_payable`.
+- Keep the checkout secret out of URLs, logs and `localStorage`.
+
 ## Web Components
 
 ### CardCaptureAtom
@@ -48,6 +77,7 @@ Use attributes for string values only. Attribute names are kebab-case (`auth-tok
 |-------------------------------------|-----------|-----------|------------------------------------------|
 | environment                         | environment | `'development' \| 'production' \| 'sandbox' \| 'local'` (string) | Environment setting |
 | auth-token                          | authToken | string    | Authentication token for the session     |
+| checkout-secret                     | checkoutSecret | string | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) |
 | tracker                             | tracker   | string    | Tracking identifier                      |
 | validation-event                    | validationEvent | 'submit' \| 'change' \| 'keydown' \| 'none' (string) | Determines when card inputs are validated (defaults to 'submit') |
 | promo-code                          | promoCode | string    | Optional promo code to auto-apply on load |
@@ -60,6 +90,7 @@ Set properties directly on the element for functions, objects, and non-string va
 |-------------------------------------|-----------|------------------------------------------|
 | environment                         | `'development' \| 'production' \| 'sandbox' \| 'local'` (string) | Environment setting |
 | authToken                          | string    | Authentication token for the session     |
+| checkoutSecret                     | string    | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) |
 | tracker                            | string    | Tracking identifier                      |
 | validationEvent                    | 'submit' \| 'change' \| 'keydown' \| 'none' (string) | Determines when card inputs are validated (defaults to 'submit') |
 | inputStyle                         | InputStyle | Inline styles forwarded to the secure iframe inputs |
@@ -280,6 +311,7 @@ Use attributes for string values only. Attribute names are kebab-case (`auth-tok
 | environment                         | environment | `'development' \| 'production' \| 'sandbox' \| 'local'` (string) | Environment setting |
 | tracker                             | tracker   | string    | Tracking identifier                       |
 | auth-token                          | authToken | string    | Authentication token                     |
+| checkout-secret                     | checkoutSecret | string | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) |
 | user                                | user      | string    | User identifier forwarded with authentication requests |
 | device-data-collection-jwt          | deviceDataCollectionJWT | string    | Device data collection JWT              |
 | device-data-collection-url          | deviceDataCollectionURL | string    | Device data collection URL              |
@@ -293,6 +325,7 @@ Set properties directly on the element for functions, objects, and non-string va
 | environment                         | `'development' \| 'production' \| 'sandbox' \| 'local'` (string) | Environment setting |
 | tracker                            | string    | Tracking identifier                       |
 | authToken                          | string    | Authentication token                     |
+| checkoutSecret                     | string    | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) |
 | user                               | string    | User identifier forwarded with authentication requests |
 | customer                           | Customer  | Payer contact details (`first_name`, `last_name`, `email`, `phone_number`, `country`) sent with enrollment. On a Passport checkout without a named customer, such as a quick link, Safepay creates the payer's customer from them |
 | billing                            | Billing   | Billing information                      |
@@ -403,7 +436,8 @@ function PaymentForm() {
 | Prop                          | Type                         | Description                                             | Required |
 |-------------------------------|-------------------------------|---------------------------------------------------------|:--------:|
 | environment                   | `Environment` or case-insensitive string (`'development'`, `'production'`, `'sandbox'`, `'local'`) | Environment setting | ✅ |
-| authToken                     | string                       | Authentication token                                    | ✅ |
+| authToken                     | string                       | Authentication token. Not needed with `checkoutSecret`   | One of the two |
+| checkoutSecret                | string                       | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) | One of the two |
 | tracker                       | string                       | Tracking identifier                                     | ✅ |
 | validationEvent               | 'submit' \| 'change' \| 'keydown' \| 'none' | Choose when validation runs (defaults to `submit`) | ✅ |
 | inputStyle                    | React.CSSProperties          | Inline styles forwarded to the secure iframe inputs     |    |
@@ -520,7 +554,8 @@ function AuthenticationForm() {
 |----------------------------------|---------------------------------|---------------------------------------------------|:--------:|
 | environment                      | `Environment` or case-insensitive string (`'development'`, `'production'`, `'sandbox'`, `'local'`) | Environment setting   | ✅ |
 | tracker                          | string                          | Tracking identifier                               | ✅ |
-| authToken                        | string                          | Authentication token                              | ✅ |
+| authToken                        | string                          | Authentication token. Not needed with `checkoutSecret` | One of the two |
+| checkoutSecret                   | string                          | Checkout secret (`cks_...`) in place of `authToken`; see [Passport v2 checkout](#passport-v2-checkout) | One of the two |
 | deviceDataCollectionJWT          | string                          | Device data collection JWT                        | ✅ |
 | deviceDataCollectionURL          | string                          | Device data collection endpoint URL               | ✅ |
 | discountBody                     | DiscountBody                    | Optional discount context object sent to Safepay to evaluate/apply discounts during authentication |          |
