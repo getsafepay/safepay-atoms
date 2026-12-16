@@ -13,7 +13,14 @@ export type CardValidatedData = {
 
 export interface CardCaptureProps {
   environment: Environment | string;
-  authToken: string;
+  /** A TBT or Passport. Not needed when checkoutSecret is set. */
+  authToken?: string;
+  /**
+   * The checkout secret (cks_...) from your backend's tracker setup, in place
+   * of an authToken: the drop gets a Passport v2 with it and renews it while
+   * the checkout is open. When both are set, authToken is used.
+   */
+  checkoutSecret?: string;
   tracker: string;
   validationEvent: string;
   inputStyle?: React.CSSProperties;
@@ -63,6 +70,7 @@ export interface CardCaptureProps {
 const CardCapture = ({
     environment,
     authToken,
+    checkoutSecret,
     tracker,
     validationEvent,
     inputStyle,
@@ -109,13 +117,14 @@ const CardCapture = ({
     () => ({
       environment: normalizedEnv,
       authToken,
+      checkoutSecret,
       tracker,
       inputStyle: { ...styles, ...inputStyle },
       validationEvent,
       promoCode,
       forcePromoCode,
     }),
-    [styles, normalizedEnv, authToken, tracker, inputStyle, validationEvent, promoCode, forcePromoCode]
+    [styles, normalizedEnv, authToken, checkoutSecret, tracker, inputStyle, validationEvent, promoCode, forcePromoCode]
   );
 
   useEffect(() => {

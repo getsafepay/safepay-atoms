@@ -105,6 +105,7 @@ export class CardCaptureAtom extends HTMLElement {
   static attributeProps: Record<string, string> = {
     environment: 'environment',
     'auth-token': 'authToken',
+    'checkout-secret': 'checkoutSecret',
     tracker: 'tracker',
     'validation-event': 'validationEvent',
     'promo-code': 'promoCode',
@@ -117,6 +118,7 @@ export class CardCaptureAtom extends HTMLElement {
   static componentProps: string[] = [
     'environment',
     'authToken',
+    'checkoutSecret',
     'tracker',
     'validationEvent',
     'inputStyle',
