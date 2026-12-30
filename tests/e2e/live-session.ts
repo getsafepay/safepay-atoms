@@ -29,8 +29,8 @@ export async function createLiveSession(): Promise<LiveSession> {
   const passportRes = await secretClient.client.passport.create();
   const authToken: string = passportRes.data;
 
-  const jwtClient = new Safepay(authToken, { authType: 'jwt', host });
-  const customerRes = await jwtClient.customers.object.create({
+  // Creating a customer takes the merchant secret only; a Passport (jwt) is refused.
+  const customerRes = await secretClient.customers.object.create({
     first_name: 'E2E',
     last_name: 'Test',
     email: `e2e+${Date.now()}@getsafepay.com`,
